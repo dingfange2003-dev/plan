@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的计划表 🍰 </title>
+    <link href="https://fonts.googleapis.com/css2?family=Zcool+KuaiLe&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* 马卡龙色系 */
+            --bg-color: #FFF9F5;
+            --card-bg: #FFFFFF;
+            --pink: #FFC8DD;
+            --pink-dark: #FFAAC1;
+            --blue: #A2D2FF;
+            --yellow: #FDFD96;
+            --purple: #CDB4DB;
+            --mint: #CBF3F0; /* 薄荷绿，用于保存按钮 */
+            --mint-dark: #A0ECE4;
+            --text-color: #6D6D6D;
+            --header-text: #FF8BA0;
+            --shadow: 0 8px 20px rgba(255, 183, 178, 0.25);
+        }
+
+        body {
+            font-family: 'Quicksand', 'Zcool KuaiLe', sans-serif;
+            background-color: var(--bg-color);
+            background-image:
+                radial-gradient(var(--pink) 2px, transparent 2px),
+                radial-gradient(var(--blue) 2px, transparent 2px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            color: var(--text-color);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 550px;
+            background: var(--card-bg);
+            border-radius: 30px;
+            box-shadow: var(--shadow);
+            padding: 30px;
+            text-align: center;
+            border: 5px solid #FFF;
+            position: relative;
+        }
+
+        /* 顶部栏：标题 + 按钮组 */
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: var(--header-text);
+            font-size: 2rem;
+            margin: 0;
+            text-shadow: 2px 2px 0px #FFF4BD;
+        }
+
+        /* 顶部按钮容器 */
+        .header-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* 通用顶部按钮样式 */
+        .top-btn {
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-family: inherit;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .top-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .top-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* 撤回按钮特定样式 */
+        .undo-btn {
+            background: var(--purple);
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .undo-btn.active {
+            opacity: 1;
+            pointer-events: auto;
+            box-shadow: 0 4px 10px rgba(205, 180, 219, 0.4);
+        }
+
+        .undo-btn:hover { background: #B99AC9; }
+
+        /* 保存按钮特定样式 */
+        .save-btn {
+            background: var(--mint); /* 马卡龙薄荷绿 */
+            color: #555; /* 浅色背景配深色字 */
+            font-weight: bold;
+        }
+
+        .save-btn:hover {
+            background: var(--mint-dark);
+            color: white;
+            box-shadow: 0 4px 10px rgba(160, 236, 228, 0.4);
+        }
+
+        /* 输入区域 */
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 30px;
+            background: #FFF;
+            padding: 15px;
+            border-radius: 20px;
+            border: 2px dashed var(--pink);
+        }
+
+        input {
+            padding: 12px 15px;
+            border: 2px solid #F0F0F0;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+            font-family: inherit;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        input:focus {
+            border-color: var(--blue);
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        button#addBtn {
+            background-color: var(--pink);
+            color: white;
+            border: none;
+            padding: 0 25px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+
+        button#addBtn:hover {
+            background-color: var(--pink-dark);
+        }
+
+        /* 日期分区标题 */
+        .date-divider {
+            text-align: left;
+            margin: 25px 0 15px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .date-badge {
+            background: var(--blue);
+            color: white;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            box-shadow: 0 3px 6px rgba(162, 210, 255, 0.4);
+        }
+
+        .date-line {
+            flex-grow: 1;
+            height: 2px;
+            background: #F0F0F0;
+            border-radius: 2px;
+        }
+
+        /* 列表项样式 */
+        .plan-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .plan-item {
+            background: white;
+            border-radius: 15px;
+            padding: 12px 15px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.03);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border-left: 6px solid #EEE;
+            animation: popIn 0.4s;
+        }
+
+        .plan-item:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 12px rgba(0,0,0,0.06);
+        }
+
+        .plan-content {
+            flex-grow: 1;
+            text-align: left;
+            padding-left: 10px;
+            cursor: pointer;
+            font-size: 1.05rem;
+            word-break: break-all;
+        }
+
+        /* 完成状态 */
+        .plan-item.completed {
+            background-color: #FAFAFA;
+            border-left-color: #DDD !important;
+            opacity: 0.7;
+        }
+
+        .plan-item.completed .plan-content {
+            text-decoration: line-through;
+            color: #AAA;
+        }
+
+        /* 操作按钮 */
+        .actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .icon-btn {
+            border: none;
+            background: #FFF;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .icon-btn:hover { transform: scale(1.1); }
+
+        /* 动态颜色类 */
+        .border-pink { border-left-color: var(--pink); }
+        .border-blue { border-left-color: var(--blue); }
+        .border-yellow { border-left-color: var(--yellow); }
+        .border-purple { border-left-color: var(--purple); }
+        .border-mint { border-left-color: var(--mint); }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .empty-state {
+            margin-top: 40px;
+            color: #CCC;
+            font-size: 0.95rem;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header-row">
+            <h1>每日计划 </h1>
+            <div class="header-btns">
+                <!-- 保存按钮 -->
+                <button class="top-btn save-btn" onclick="saveData()">
+                    <span>💾</span> 保存
+                </button>
+                <!-- 撤回按钮 -->
+                <button class="top-btn undo-btn" id="undoBtn" onclick="undo()">
+                    <span>↩️</span> 撤回
+                </button>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <input type="date" id="dateInput">
+            <div class="input-row">
+                <input type="text" id="taskInput" placeholder="添加一个新的计划..." onkeypress="handleEnter(event)">
+                <button id="addBtn" onclick="addPlan()">添加</button>
+            </div>
+        </div>
+
+        <div id="plansContainer">
+            <!-- 计划列表将在这里动态渲染 -->
+        </div>
+
+        <div id="emptyMsg" class="empty-state">还没有计划哦，快来添加吧！🍭</div>
+    </div>
+
+    <script>
+        // 数据存储
+        let plans = []; // 存储所有计划对象
+        let historyStack = []; // 存储历史状态，用于撤回
+        const MAX_HISTORY = 100; // 最多记录100步操作
+
+        // 颜色循环数组
+        const colors = ['border-pink', 'border-blue', 'border-yellow', 'border-purple', 'border-mint'];
+
+        // 初始化：设置今天日期
+        document.getElementById('dateInput').valueAsDate = new Date();
+
+        // --- 页面加载时读取数据 ---
+        window.onload = function() {
+            loadData();
+        };
+
+        // --- 核心功能函数 ---
+
+        // 新增：保存数据到 LocalStorage
+        function saveData() {
+            const dataToSave = JSON.stringify(plans);
+            localStorage.setItem('macaronPlans', dataToSave);
+
+            // 简单的保存反馈动画
+            const saveBtn = document.querySelector('.save-btn');
+            const originalText = saveBtn.innerHTML;
+            saveBtn.innerHTML = "<span>✅</span> 已保存";
+            saveBtn.style.background = "#A0ECE4"; // 深一点的薄荷色
+
+            setTimeout(() => {
+                saveBtn.innerHTML = originalText;
+                saveBtn.style.background = "";
+            }, 1500);
+        }
+
+        // 新增：从 LocalStorage 读取数据
+        function loadData() {
+            const savedData = localStorage.getItem('macaronPlans');
+            if (savedData) {
+                try {
+                    plans = JSON.parse(savedData);
+                    renderPlans();
+                } catch (e) {
+                    console.error("读取数据失败", e);
+                    plans = [];
+                }
+            }
+        }
+
+        // 1. 保存当前状态到历史记录（在任何修改前调用）
+        function saveHistory() {
+            const currentState = JSON.stringify(plans);
+            historyStack.push(currentState);
+            if (historyStack.length > MAX_HISTORY) {
+                historyStack.shift(); // 移除最旧的记录
+            }
+            updateUndoButton();
+        }
+
+        // 2. 撤回操作
+        function undo() {
+            if (historyStack.length === 0) return;
+
+            const previousState = historyStack.pop();
+            plans = JSON.parse(previousState);
+            renderPlans();
+            updateUndoButton();
+            // 撤回后建议自动保存一下，防止撤回后直接刷新丢失
+            // saveData(); // 如果你想让撤回也自动保存，可以取消注释这行
+        }
+
+        // 更新撤回按钮状态
+        function updateUndoButton() {
+            const btn = document.getElementById('undoBtn');
+            if (historyStack.length > 0) {
+                btn.classList.add('active');
+                btn.title = "撤回到上一步";
+            } else {
+                btn.classList.remove('active');
+                btn.title = "没有可撤回的操作";
+            }
+        }
+
+        // 3. 添加计划
+        function addPlan() {
+            const dateInput = document.getElementById('dateInput');
+            const taskInput = document.getElementById('taskInput');
+
+            const dateVal = dateInput.value;
+            const taskVal = taskInput.value.trim();
+
+            if (!taskVal) return alert('计划内容不能为空哦 🍬');
+            if (!dateVal) return alert('请选择一个日期 📅');
+
+            saveHistory(); // 记录历史
+
+            // 随机分配一个颜色
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+
+            const newPlan = {
+                id: Date.now(), // 唯一ID
+                text: taskVal,
+                date: dateVal,
+                completed: false,
+                color: randomColor
+            };
+
+            plans.push(newPlan); // 添加到数组末尾（保证按添加顺序）
+
+            taskInput.value = ''; // 清空输入框
+            taskInput.focus();
+
+            renderPlans(); // 重新渲染页面
+        }
+
+        // 4. 渲染页面（核心逻辑：按日期分组 + 按添加顺序显示）
+        function renderPlans() {
+            const container = document.getElementById('plansContainer');
+            const emptyMsg = document.getElementById('emptyMsg');
+
+            container.innerHTML = '';
+
+            if (plans.length === 0) {
+                emptyMsg.style.display = 'block';
+                return;
+            } else {
+                emptyMsg.style.display = 'none';
+            }
+
+            // 步骤A: 获取所有出现的日期并排序
+            const uniqueDates = [...new Set(plans.map(p => p.date))].sort();
+
+            // 步骤B: 遍历每个日期，生成分区
+            uniqueDates.forEach(date => {
+                // 创建日期分割线
+                const dateGroup = document.createElement('div');
+
+                // 过滤出该日期的所有计划（保持原数组中的顺序，即添加顺序）
+                const daysPlans = plans.filter(p => p.date === date);
+
+                // 格式化日期显示 (2023-10-01 -> 10月01日)
+                const dateObj = new Date(date);
+                const dateDisplay = `${dateObj.getMonth() + 1}月${dateObj.getDate()}日`;
+
+                let htmlContent = `
+                    <div class="date-divider">
+                        <span class="date-badge">📅 ${dateDisplay}</span>
+                        <div class="date-line"></div>
+                    </div>
+                    <ul class="plan-list">
+                `;
+
+                // 遍历当天的计划生成卡片
+                daysPlans.forEach(plan => {
+                    htmlContent += `
+                        <li class="plan-item ${plan.color} ${plan.completed ? 'completed' : ''}">
+                            <div class="plan-content" onclick="toggleComplete(${plan.id})">
+                                ${plan.text}
+                            </div>
+                            <div class="actions">
+                                <button class="icon-btn" onclick="editPlan(${plan.id})" title="编辑">✏️</button>
+                                <button class="icon-btn" onclick="deletePlan(${plan.id})" title="删除" style="color:#FF9AA2">✖️</button>
+                            </div>
+                        </li>
+                    `;
+                });
+
+                htmlContent += `</ul>`;
+                dateGroup.innerHTML = htmlContent;
+                container.appendChild(dateGroup);
+            });
+        }
+
+        // 5. 切换完成状态
+        function toggleComplete(id) {
+            saveHistory();
+            const plan = plans.find(p => p.id === id);
+            if (plan) {
+                plan.completed = !plan.completed;
+                renderPlans();
+            }
+        }
+
+        // 6. 删除计划
+        function deletePlan(id) {
+            saveHistory();
+            plans = plans.filter(p => p.id !== id);
+            renderPlans();
+        }
+
+        // 7. 编辑计划
+        function editPlan(id) {
+            const plan = plans.find(p => p.id === id);
+            if (!plan) return;
+
+            const newText = prompt("修改计划 🍰:", plan.text);
+            if (newText !== null && newText.trim() !== "") {
+                saveHistory();
+                plan.text = newText;
+                renderPlans();
+            }
+        }
+
+        // 监听回车键
+        function handleEnter(e) {
+            if (e.key === 'Enter') addPlan();
+        }
+
+    </script>
+</body>
+</html>
